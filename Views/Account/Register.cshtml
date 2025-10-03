@@ -1,0 +1,178 @@
+﻿@{
+    ViewData["Title"] = "Register";
+}
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<style>
+    .login_btn {
+        width: 50%;
+        background: #c0392b !important;
+        color: white !important;
+    }
+
+
+
+    .register-card {
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .register-context {
+        padding: 40px;
+    }
+
+    .logo {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+        .logo img {
+            max-width: 150px;
+        }
+
+    .context form {
+        max-width: 400px;
+        margin: 0 auto;
+    }
+
+        .context form input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            margin-bottom: 15px;
+        }
+
+        .context form .login_container {
+            margin-top: 20px;
+        }
+
+    .d-flex.justify-content-center.links {
+        text-align: center;
+        margin-top: 20px;
+    }
+
+        .d-flex.justify-content-center.links span {
+            font-weight: bold;
+        }
+
+    .address-map {
+        background-color: #f8f9fa;
+        padding: 40px;
+    }
+
+    .here-map {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+    }
+
+        .here-map iframe {
+            width: 100%;
+            height: 100%;
+        }
+
+    .logo {
+        display: flex; /* Sử dụng flexbox */
+        align-items: center; /* Canh giữa theo chiều dọc */
+        justify-content: center; /* Canh giữa theo chiều ngang */
+    }
+
+        .logo img {
+            max-width: 200px; /* Đặt chiều rộng tối đa cho logo */
+            height: auto; /* Chiều cao tự động tính toán để giữ tỷ lệ khung hình */
+        }
+</style>
+<div class="container">
+    <div class="register" style="padding: 200px;">
+        <div class="row register-card">
+            <div class="register-context col-lg-6">
+                <div class="logo">
+                    <img src="/assets/images/logo/MULY.png" alt="logo" />
+                </div>
+                <div class="context">
+                    <form method="post">
+                        <div class="mt-4">
+                            <input type="text" class="form-control" name="user" placeholder="Username" value="" autofocus />
+                        </div>
+                        <div class="mt-4">
+                            <input type="password" class="form-control" name="pass" placeholder="PassWord" value="" />
+                        </div>
+                        <div class="mt-4">
+                            <input type="password" class="form-control" name="repass" placeholder="Re_PassWord" value="" />
+                        </div>
+                        <div class="mt-4">
+                            <input type="text" class="form-control" name="name" placeholder="Account Name" value="" />
+                        </div>
+                        <div class="mt-4">
+                            <input type="text" class="form-control" name="mail" placeholder="Email" value="" />
+                        </div>
+                        <div class="mt-4">
+                            <input type="text" class="form-control" name="phone" placeholder="Phone Number" value="" />
+                        </div>
+                        <div class="mt-4">
+                            <input type="text" class="form-control" name="address" placeholder="Address" value="" />
+                        </div>
+                        <div>
+                            @if (ViewBag.Error != null)
+                            {
+                                <div class="mt-4">
+                                    <div class="d-flex justify-content-center links">
+                                        <span style="font-weight:bold">@ViewBag.Error</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <div class="d-flex justify-content-center mt-3 login_container">
+                            <button type="submit" class="btn login_btn">Register</button>
+                        </div>
+                        <h5>Do you have an account  <a asp-action="Login" asp-controller="Account">Login</a></h5>
+                    </form> 
+                </div>
+            </div>
+            <div class="address-map col-lg-6">
+                <div class="here-map">
+                    <div id="mapContainer" style="width: 100%; height: 100%;"></div>
+                </div>
+
+            </div>
+
+        </div> 
+    </div>
+</div>
+<!-- Thư viện jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+    // Khởi tạo bản đồ
+    var map = L.map('mapContainer').setView([10.0125, 105.7324], 13);
+
+    // Thêm layer bản đồ từ OpenStreetMap
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    // Thêm sự kiện lắng nghe khi người dùng click vào bản đồ
+    map.on('click', function (e) {
+        var lat = e.latlng.lat;
+        var lng = e.latlng.lng;
+
+        // Gửi yêu cầu AJAX để lấy thông tin vị trí dựa trên lat và lng
+        $.ajax({
+            url: 'https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lng,
+            type: 'GET',
+            success: function (data) {
+                // Cập nhật giá trị của trường địa chỉ trong mẫu đăng ký với thông tin vị trí mới
+                var addressInput = document.getElementsByName('address')[0];
+                addressInput.value = data.display_name;
+            }
+        });
+    });
+</script>
+
+
+
+
+

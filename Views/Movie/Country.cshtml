@@ -1,0 +1,140 @@
+﻿@model MOVIE.Models.Country
+@{
+    ViewData["Title"] = "Category";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    MOVIEContext db = new();
+    var moviecountry = db.CountryMovies.Where(cm => cm.Idcountry == Model.Idcountry).ToList();
+    List<Movie> movies = new();
+    foreach (CountryMovie cm in moviecountry)
+    {
+        movies.Add(db.Movies.SingleOrDefault(c => c.Idmovie == cm.Idmovie));
+    }
+}
+
+
+
+<div class="container country-container" style="padding-right:0px;padding-left:0px;padding-bottom:100px;padding-top:160px">
+    <div class="row col-12" style="">
+        <div class="col-2">
+            <div class="country_picture">
+                <br />
+                <h5 style="text-align:center;"> <strong class="name_country">@Model.NameCountry</strong></h5>
+            </div>
+        </div>
+        <div class="col-10" style="padding-bottom:20px">
+            <div class="Country_content" style="max-height: auto">
+
+                <div class="row" style="padding-bottom:50px">
+                    @foreach (Movie movie in movies)
+                    {
+                        var movieactor = db.ActorMovies.Where(m => m.Idmovie == movie.Idmovie).ToList();
+                        List<Actor> actor = new();
+                        foreach (ActorMovie am in movieactor)
+                        {
+                            actor.Add(db.Actors.SingleOrDefault(s => s.Idactor == am.Idactor));
+                        }
+                        var moviedirector = db.DirectorMovies.Where(m => m.Idmovie == movie.Idmovie).ToList();
+                        List<Director> director = new();
+                        foreach (DirectorMovie dm in moviedirector)
+                        {
+                            director.Add(db.Directors.SingleOrDefault(s => s.Iddirec == dm.Iddirec));
+                        }
+                        <div class="item features-image col-12 col-md-6 col-lg-4 active" style="position: relative;margin-bottom: 100px;">
+                            <div class="item-wrapper">
+                                <div class="item-img mb-3" style="height: 200px; overflow: hidden;">
+                                    <!-- Set a fixed height for the image container -->
+                                    <img src="@movie.PicMovie" alt="Pic MOVIE" title="" style="width: 100%; height: 100%; object-fit: cover;">
+                                    <!-- Use object-fit: cover to ensure the image fills the container without distortion -->
+                                </div>
+                                <div class="item-content align-left">
+                                    <h6 class="item-title mbr-fonts-style mt-0 mb-2 display-5">
+                                        <strong> @movie.NameMovie</strong>
+                                    </h6>
+
+                                    <h8> Actor: 
+                                        @if (actor.Count() == 1)
+                                        {
+                                            <a asp-action="Actor" asp-controller="Movie" asp-route-id="@actor[0].Idactor">
+                                                @actor[0].NameActor
+                                            </a>
+                                        }
+                                        @if (actor.Count() > 1)
+                                        {
+                                            for (int i = 0; i < actor.Count(); i++)
+                                            {
+                                                <a asp-action="Actor" asp-controller="Movie" asp-route-id="@actor[i].Idactor">
+                                                    @if(i==0){
+                                                        <span> @actor[i].NameActor</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span>_@actor[i].NameActor</span>
+                                                    }
+                                                </a>
+                                            }
+                                        }
+                                        @if (actor.Count() == 0)
+                                        {
+                                            <span>No Actor</span>
+                                        }
+                                    </h8>
+                                    <br />
+                                    <h8> Director: 
+                                        @if (director.Count() == 1)
+                                        {
+                                            <a asp-action="Director" asp-controller="Movie" asp-route-id="@director[0].Iddirec">
+                                                @director[0].NameDirec
+                                            </a>
+                                        }
+                                        @if (director.Count() > 1)
+                                        {
+                                            for (int i = 1; i < director.Count(); i++)
+                                            {
+                                                <a asp-action="Actor" asp-controller="Movie" asp-route-id="@director[i].Iddirec">
+                                                    <span>- @director[i].NameDirec</span>
+                                                </a>
+                                            }
+                                        }
+                                        @if (director.Count() == 0)
+                                        {
+                                            <span>No Director</span>
+                                        }
+
+                                    </h8>
+                                    <p class="mbr-text mbr-fonts-style mb-3 display-6" style="font-size: 15px;">
+                                        @if (movie.InfoMovie.Length > 100)
+                                        {
+                                            @movie.InfoMovie.Substring(0, 100)
+                                            @Html.Raw("...")
+                                        }
+                                        else
+                                        {
+                                            @movie.InfoMovie
+                                        }
+                                    </p>
+                                    <div class="mbr-section-btn item-footer" style="position: absolute; ">
+                                        <a asp-action="Movie" asp-controller="Movie" asp-route-id="@movie.Idmovie" class="btn item-btn btn-primary display-10">Watch Now!</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+@section Scripts {
+    <script>
+        // Khi trang tải hoàn tất
+        window.onload = function () {
+            // Lấy chiều cao của phần tử bên phải (danh sách bộ phim)
+            var rightContentHeight = document.querySelector('.Category_content').offsetHeight;
+            // Gán chiều cao này cho phần tử bên trái (hình ảnh danh mục)
+            document.querySelector('.category_picture').style.height = rightContentHeight + 'px';
+        };
+    </script>
+}
+

@@ -1,0 +1,211 @@
+﻿@model MOVIE.Models.Account
+@{
+    ViewData["Title"] = "Profile";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    MOVIEContext db = new();
+    var topmovie = db.Movies.OrderByDescending(m => m.Watch).Take(6).ToList();
+}
+<style>
+    .header {
+        padding-bottom: 10px;
+    }
+
+
+    .avatar img {
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        margin-left: 200px;
+        object-fit: cover
+    }
+
+    .profile-section {
+        background-color: #f9f9f9;
+        padding: 20px;
+        border-radius: 5px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        margin-top: 20px;
+    }
+
+    .profile-section button {
+        background-color: #4CAF50;
+        /* Màu xanh lá cây */
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+
+
+    ul {
+        list-style-type: none;
+        padding: 0;
+    }
+
+    li {
+        margin-bottom: 10px;
+    }
+
+    .profile-section,
+    .upload-section {
+        width: 70%;
+        margin: 0 auto;
+        padding: 20px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        background-color: #fff;
+    }
+
+    .container-w3 {
+        background-image: url(/assets/images/background.jpg);
+        width: 100%;
+        padding-top: 160px;
+    }
+
+    .top-movies {
+        background-color: #696969;
+        padding-bottom: 10px;
+        color: white;
+    }
+
+    .col-8 {
+        margin-top: 30px
+    }
+
+    .pic-movie img {
+        width: 100px;
+        height: 100px;
+        object-fit: cover
+    }
+
+    .username {
+        color: white;
+        padding-top: 70px;
+    }
+
+    .button-click {
+        padding-top: 30px
+    }
+
+    .button-click a {
+        border: 2px solid #FF53B0;
+        border-radius: 5px;
+    }
+
+    .info-movie h5 {
+        margin-top: 10px;
+        color: white
+    }
+    .frame-container {
+    display: none; /* Ẩn khung ban đầu */
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #fff;
+    padding: 20px;
+    border: 1px solid #ccc;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.frame-container.show {
+    display: block; /* Hiển thị khung khi có lớp 'show' */
+}
+
+</style>
+<section class="profile">
+    <div class="container-w3">
+        <div class="row header">
+            <div class="col-4 avatar">
+                <img src="@Model.Avartar" alt="Avatar Image" class="avatar">
+            </div>
+            <div class="col-6 context">
+                <div class="col-12 username">
+                    <h1><strong>@Model.AccountName</strong></h1>
+                </div>
+                <div class="col-12 button-click">
+                    <a class="btn btn-outline" href="#" onclick="showProfileSection()" style="color:white">Profile</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-3">
+            <section class="top-movies">
+                <div class="container">
+                    <h3 style="padding:20px;text-align:center"><strong>TOP MOVIE</strong></h3>
+                    @for (var i = 0; i < topmovie.Count(); i++)
+                    {
+                        var item = topmovie[i];
+                        var s = i + 1;
+                        <ul>
+                            <li class="row">
+                                <div class="pic-movie col-4">
+                                    <a asp-action="Movie" asp-controller="Movie" asp-route-id="@item.Idmovie">
+                                        <img src="@item.PicMovie" />
+                                    </a>
+
+                                </div>
+                                <div class="info-movie col-8">
+                                    <a asp-action="Movie" asp-controller="Movie" asp-route-id="@item.Idmovie">
+                                        <h5 style=""><strong>@s _ @item.NameMovie</strong></h5>
+                                    </a>
+
+                                </div>
+
+                            </li>
+                        </ul>
+                    }
+                </div>
+            </section>
+        </div>
+
+        <div class="col-8">
+            <section class="profile-section" id="profileSection">
+                <h3>Profile Information</h3>
+                <form>
+                    <div class="form-group">
+                        <label for="username">Username:</label>
+                        <input type="text" id="username" name="username" value="@Model.Username" class="form-control"
+                            readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="accountName">Account Name:</label>
+                        <input type="text" id="accountName" name="accountName" value="@Model.AccountName"
+                            class="form-control" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email:</label>
+                        <input type="email" id="email" name="email" value="@Model.Email" class="form-control" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="address">Address:</label>
+                        <input type="text" id="address" name="address" value="@Model.Address" class="form-control"
+                            readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone:</label>
+                        <input type="tel" id="phone" name="phone" value="@Model.Phone" class="form-control" readonly>
+                    </div>
+                </form>
+                @{
+                    var user = HttpContextAccessor.HttpContext.Session.GetString("UserName");
+                    Account ac = LoginState.UserAcc(user);
+                }
+                @if (LoginState.IsLogged(user))
+                {
+                    <div class="d-flex justify-content-center mt-3">
+                        <button class="btn btn-outline-success">Edit Profile</button>
+                    </div>
+                }
+            </section>
+        </div>
+        </div>
+</section>
+
+<script>
+</script>
